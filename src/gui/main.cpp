@@ -859,6 +859,10 @@ int main(int argc, char** argv) {
             app.opt.files.push_back(a);
         }
     }
+    // The demo files, the playlists and the exports all hang off these folders, so a relative path from the
+    // command line is made absolute once, here.
+    for (std::string* d : {&app.opt.screenshotDir, &app.opt.selfTestDir})
+        if (!d->empty()) *d = std::filesystem::absolute(*d).lexically_normal().string();
     gOffscreen = !app.opt.screenshotDir.empty() || !app.opt.selfTestDir.empty();
     if (gOffscreen) {
         // Screenshot and test runs never touch the user's settings.
