@@ -1,0 +1,2 @@
+$filename(txt,utf-8)$loop(%_path%)%artist% - %album% - $num(%track%,2) - %title% (%_length%)
+$loopend()

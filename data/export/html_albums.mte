@@ -1,0 +1,21 @@
+$filename(html,utf-8)<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Albums</title>
+<style>
+body { font-family: sans-serif; font-size: 10pt; margin: 2em; }
+h2 { font-size: 12pt; margin-bottom: 0.2em; }
+ol { margin-top: 0.2em; }
+.dim { color: #777; }
+</style>
+</head>
+<body>
+<h1>Albums</h1>
+$loop(%albumartist%)$loop(%album%)<h2>$replace($if2(%albumartist%,%artist%),&,&amp;,<,&lt;) &ndash; $replace(%album%,&,&amp;,<,&lt;) <span class="dim">%year%</span></h2>
+<ol>
+$loop($num(%discnumber%,3)$num(%track%,4)%_path%)<li>$replace(%title%,&,&amp;,<,&lt;) <span class="dim">%_length%</span></li>
+$loopend()</ol>
+$loopend()$loopend()<p class="dim">%_total_files% files, created with %_app% on %_date%.</p>
+</body>
+</html>

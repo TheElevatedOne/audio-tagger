@@ -1,0 +1,25 @@
+$filename(html,utf-8)<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="%_app%">
+<title>File list</title>
+<style>
+body { font-family: sans-serif; font-size: 10pt; margin: 2em; }
+h1 { font-size: 14pt; }
+table { border-collapse: collapse; }
+th, td { text-align: left; padding: 3px 10px; border-bottom: 1px solid #ccc; }
+th { border-bottom: 2px solid #888; }
+td.n { text-align: right; }
+</style>
+</head>
+<body>
+<h1>File list</h1>
+<p>%_total_files% files, %_date%</p>
+<table>
+<tr><th>#</th><th>Title</th><th>Artist</th><th>Album</th><th>Track</th><th>Year</th><th>Genre</th><th>Length</th><th>File</th></tr>
+$loop(%_path%)<tr><td class="n">%_counter%</td><td>$replace(%title%,&,&amp;,<,&lt;)</td><td>$replace($meta(artist),&,&amp;,<,&lt;)</td><td>$replace(%album%,&,&amp;,<,&lt;)</td><td class="n">%track%</td><td>%year%</td><td>$replace($meta(genre),&,&amp;,<,&lt;)</td><td class="n">%_length%</td><td>$replace(%_filename_ext%,&,&amp;,<,&lt;)</td></tr>
+$loopend()</table>
+<p>Created with %_app%.</p>
+</body>
+</html>

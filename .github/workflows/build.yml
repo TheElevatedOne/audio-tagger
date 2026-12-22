@@ -1,0 +1,103 @@
+# Builds Audio Tagger on Arch Linux and runs its tests and self-test on a virtual X server (Xvfb).
+# Pushing a tag such as 0.1.0 also publishes a GitHub release with the x86_64 tarball.
+# The release notes are the tag's section in CHANGELOG.md.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["[0-9]*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (Arch Linux x86_64)
+    runs-on: ubuntu-24.04
+    container: archlinux:base-devel
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed git cmake ninja taglib gtk3 gdk-pixbuf2 curl nlohmann-json desktop-file-utils appstream \
+            dbus adwaita-icon-theme xorg-server-xvfb xorg-xauth
+
+      - uses: actions/checkout@v5
+
+      - name: Version
+        id: version
+        run: |
+          version=$(sed -n 's/^project(audio-tagger VERSION \([^ )]*\).*/\1/p' CMakeLists.txt)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "$version" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match the project version $version in CMakeLists.txt"
+            exit 1
+          fi
+
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build build
+
+      - name: Test
+        run: |
+          ./build/atagctl --version
+          ./build/audio-tagger --version
+          desktop-file-validate packaging/audio-tagger.desktop
+          appstreamcli validate --no-net packaging/io.github.theelevatedone.audio-tagger.metainfo.xml
+          for f in completions/*.bash; do bash -n "$f"; done
+          # rsgain is not in the Arch repositories: the tests that run it are skipped here.
+          ./build/attests
+          useradd -m tester
+          chown -R tester build
+          su tester -c 'xvfb-run -a -s "-screen 0 1600x1000x24" env GDK_BACKEND=x11 GDK_DEBUG=no-portals GTK_A11Y=none \
+            NO_AT_BRIDGE=1 GTK_USE_PORTAL=0 dbus-run-session -- timeout 300 ./build/audio-tagger --self-test build/selftest'
+
+      - name: Package
+        run: packaging/make-release-tarball.sh build "${{ steps.version.outputs.version }}" x86_64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audio-tagger-linux-x86_64
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: audio-tagger-linux-x86_64
+          path: dist
+
+      - name: Release notes
+        run: |
+          # The lines between "## <tag>" and the next "## " heading.
+          awk -v v="$GITHUB_REF_NAME" '
+            /^## / { if (found) exit; if ($0 == "## " v) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::CHANGELOG.md has no \"## $GITHUB_REF_NAME\" section"
+            exit 1
+          fi
+          cat release-notes.md
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "Audio Tagger $GITHUB_REF_NAME" --notes-file release-notes.md
+          fi

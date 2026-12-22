@@ -1,0 +1,3 @@
+$filename(csv,utf-8)Title;Artist;Album;Track;Year;Genre;Length;Bitrate;Size;Modified;Path;Filename
+$loop(%_path%)"$replace($meta_sep(title,; ),","")";"$replace($meta_sep(artist,; ),","")";"$replace(%album%,","")";"$replace(%track%,","")";"$replace(%year%,","")";"$replace($meta_sep(genre,; ),","")";"%_length_seconds%";"%_bitrate%";"%_file_size_bytes%";"%_file_mod_datetime%";"$replace(%_folderpath%,","")";"$replace(%_filename_ext%,","")"
+$loopend()

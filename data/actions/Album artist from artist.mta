@@ -1,0 +1,6 @@
+[#0]
+T=4
+F=ALBUMARTIST
+1=$if2(%albumartist%,%artist%)
+3=0
+

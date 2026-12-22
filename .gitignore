@@ -1,0 +1,7 @@
+*.exe
+*.zip
+*.7z
+build/
+.cache/
+dist/
+compile_commands.json

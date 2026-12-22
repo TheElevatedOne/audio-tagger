@@ -1,0 +1,3 @@
+$filename(json,utf-8)[
+$loop(%_path%)  {"path": "$replace(%_path%,\,\\,'"',\'"')", "title": "$replace(%title%,\,\\,'"',\'"')", "artist": "$replace($meta(artist),\,\\,'"',\'"')", "album": "$replace(%album%,\,\\,'"',\'"')", "track": "%track%", "year": "%year%", "length": %_length_seconds%}$if($less(%_counter%,%_total_files%),',',)
+$loopend()]

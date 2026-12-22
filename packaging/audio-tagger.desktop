@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Audio Tagger
+GenericName=Tag Editor
+Comment=Edit tags of audio files, rename files from tags and tags from file names
+Exec=audio-tagger %F
+Icon=audio-tagger
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=tag;id3;mp3;flac;metadata;mp3tag;musicbrainz;
+MimeType=inode/directory;audio/mpeg;audio/flac;audio/ogg;audio/mp4;

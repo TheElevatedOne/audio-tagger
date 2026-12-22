@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.theelevatedone.audio-tagger</id>
+  <name>Audio Tagger</name>
+  <summary>Edit the tags of audio files in bulk</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.theelevatedone">
+    <name>TheElevatedOne</name>
+  </developer>
+  <description>
+    <p>
+      Audio Tagger edits the tags of many audio files at once, in the way Mp3tag does on Windows: a file list
+      with a tag panel, format strings with scripting functions, converters between tags and file names, action
+      groups, export templates and tag sources.
+    </p>
+    <ul>
+      <li>ID3v1, ID3v2.3/2.4, APE, Vorbis comments, MP4 and WMA tags, with covers</li>
+      <li>Tag - Filename, Filename - Tag, Filename - Filename, Text file - Tag and Tag - Tag converters</li>
+      <li>Action groups, compatible with Mp3tag's .mta files, and export with .mte templates</li>
+      <li>MusicBrainz and Discogs as tag sources, covers from the Cover Art Archive</li>
+      <li>ReplayGain 2.0 tags through rsgain</li>
+      <li>atagctl, a command line tool with the same engine</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">audio-tagger.desktop</launchable>
+  <url type="homepage">https://github.com/TheElevatedOne/audio-tagger</url>
+  <url type="bugtracker">https://github.com/TheElevatedOne/audio-tagger/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The file list with the tag panel</caption>
+      <image>https://raw.githubusercontent.com/TheElevatedOne/audio-tagger/main/docs/screenshots/main.png</image>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <binary>audio-tagger</binary>
+    <binary>atagctl</binary>
+  </provides>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-22"/>
+  </releases>
+</component>

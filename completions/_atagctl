@@ -1,0 +1,72 @@
+#compdef atagctl
+# zsh completion for atagctl
+
+_atagctl() {
+    local -a commands global
+    commands=(
+        'show:fields, pictures and audio properties'
+        'get:print a format string for every file'
+        'filter:list the files matching a filter expression'
+        'functions:list scripting functions and info fields'
+        'set:set fields (FIELD=VALUE)'
+        'remove-tag:remove tags'
+        'tag-tag:set a field from a format string'
+        'from-filename:Filename - Tag'
+        'textfile:Text file - Tag'
+        'number:auto-numbering wizard'
+        'action:run an action group'
+        'actions:list action groups'
+        'cover:add, extract or remove the cover'
+        'rename:Tag - Filename'
+        'rename-ff:Filename - Filename'
+        'export:export with an .mte template'
+        'templates:list export templates'
+        'playlist:write an M3U playlist'
+        'replaygain:measure loudness and write ReplayGain tags (rsgain)'
+        'search:search a tag source'
+        "apply:write a release's tags to the files"
+        'demo:create a folder of demo files'
+        'help:show the usage'
+    )
+    global=(
+        '(-n --dry-run)'{-n,--dry-run}'[show what would change without writing]'
+        '--no-recurse[do not descend into subdirectories]'
+        '--id3v2.4[write ID3v2.4 instead of ID3v2.3]'
+        '--id3v1[ID3v1 tags in MP3 files]:mode:(keep write remove)'
+        '--keep-time[preserve the file modification time]'
+        '--windows-safe[avoid characters Windows forbids in new file names]'
+        '--version[print the version]'
+        '(-h --help)'{-h,--help}'[show the usage]'
+    )
+    if (( CURRENT == 2 )); then
+        _describe -t commands 'atagctl command' commands
+        _arguments $global
+        return
+    fi
+    local cmd=$words[2]
+    local -a opts
+    case $cmd in
+        get|tag-tag|from-filename|textfile|rename) opts=('(-f --format)'{-f,--format}'[format string]:format:') ;;
+        remove-tag) opts=('--types[tag types]:types:(ID3v1 ID3v2 APE)') ;;
+        number) opts=('--start[first number]:number:' '--zeros[leading zeros]' '--total[save the total]' '--continuous[do not restart per folder]' '--disc[set disc numbers too]') ;;
+        cover) opts=('--type[picture type]:number:' '--replace[replace existing covers]' '(-o --output)'{-o,--output}'[file name without extension]:name:') ;;
+        rename-ff) opts=('--old[old pattern]:pattern:' '--new[new pattern]:pattern:') ;;
+        export|playlist) opts=('(-o --output)'{-o,--output}'[output file]:file:_files') ;;
+        replaygain) opts=(
+            '--group[what one album is]:group:(folder tag all none)'
+            '--target[target loudness in LUFS]:LUFS:'
+            '--clip[clipping protection]:mode:((n\:off p\:"positive gains" a\:always))'
+            '--max-peak[peak to keep under, in dB]:dB:'
+            '--true-peak[use true peak]'
+            '--skip-existing[skip files that have ReplayGain tags]'
+            '--lowercase[lower-case tag names]'
+            '--opus-mode[how Opus files are tagged]:mode:(d r s t a)'
+            '--remove[delete the ReplayGain tags]'
+        ) ;;
+        search) opts=('--source[tag source]:source:(musicbrainz discogs)' '--artist[artist]:artist:' '--album[album]:album:') ;;
+        apply) opts=('--source[tag source]:source:(musicbrainz discogs)' '--cover[also set the cover]' '--zeros[leading zeros in track numbers]') ;;
+    esac
+    _arguments $global $opts '*:file:_files'
+}
+
+_atagctl "$@"
