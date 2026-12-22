@@ -16,7 +16,7 @@ conflicts=("$_pkgname")
 options=('!debug' '!strip')
 # Release tags have no "v" prefix.
 source_x86_64=("$url/releases/download/$pkgver/$_pkgname-$pkgver-linux-x86_64.tar.gz")
-sha256sums_x86_64=('SKIP')
+sha256sums_x86_64=('9e5e459ce49ad11a32f34b32b7f27c303a918d04fe8176903ea1bd32e56e112a')
 
 package() {
   cd "$_pkgname-$pkgver-linux-$CARCH"
